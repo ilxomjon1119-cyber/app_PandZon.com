@@ -1,0 +1,17 @@
+{
+  "name": "pandzon-app",
+  "version": "1.0.0",
+  "description": "PandZon — qisqa video ijtimoiy ilova (mustaqil server versiyasi)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node bootstrap-assets.js && node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "express": "^4.21.2"
+  }
+}
