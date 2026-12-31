@@ -11,6 +11,21 @@ const UPLOAD_DIR = path.join(__dirname, 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 app.use(express.json({ limit: '4mb' }));
+// Digital Asset Links: Android APK (com.pandzon.app) shu domen bilan bog'liqligini
+// tasdiqlaydi — TWA ilova brauzer chizig'isiz, to'liq ekranda ochilishi uchun kerak
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  res.type('application/json');
+  res.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: 'com.pandzon.app',
+      sha256_cert_fingerprints: [
+        'E9:F8:53:97:04:F6:36:89:F0:4D:06:D6:9F:5D:25:CB:B6:F2:F1:1A:50:7A:54:CF:B0:CE:58:08:B6:AE:51:4E',
+      ],
+    },
+  }]);
+});
 // Service worker: ildiz (/) qamrovida, har doim yangi, to'g'ri MIME bilan
 app.get('/sw.js', (req, res) => {
   res.set('Cache-Control', 'no-cache');
