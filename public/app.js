@@ -1765,6 +1765,24 @@ function avatarHtml(user, cls) {
   const letter = esc((user.name || user.username || 'P').trim().charAt(0).toUpperCase());
   return `<span class="avatar ${cls || ''}" style="background:${esc(user.avatarColor || '#7b2ff7')}">${letter}</span>`;
 }
+function starHtml(u) { return u && u.premium ? ' <span class="pstar" title="Premium">⭐</span>' : ''; }
+const PLANS = [ { days: 30, price: '$2.99', per: '$2.99' }, { days: 90, price: '$7.49', per: '$2.50' }, { days: 365, price: '$19.99', per: '$1.67' } ];
+const PREM = {
+  uz: { title: "⭐ Premium", sub: "Yulduzcha ismingiz yonida hamma joyda ko'rinadi", m1: "1 oy", m3: "3 oy", y1: "1 yil", std: "Standart", cheap: "Biroz arzonroq", best: "Chegirmali — eng arzoni", per: "/ oyiga", note: "Har hafta draw: qo'shilganlar orasidan bitta g'olibga 1 oy Premium bepul beriladi. Sotib olish tez kunda ochiladi." },
+  en: { title: "⭐ Premium", sub: "The star appears next to your name everywhere", m1: "1 month", m3: "3 months", y1: "1 year", std: "Standard", cheap: "A bit cheaper", best: "Discounted — best value", per: "/ per month", note: "Weekly draw: one joined user wins 1 month of Premium free. Buying opens soon." },
+  ru: { title: "⭐ Premium", sub: "Звезда появляется рядом с вашим именем везде", m1: "1 месяц", m3: "3 месяца", y1: "1 год", std: "Стандарт", cheap: "Немного дешевле", best: "Со скидкой — выгоднее всего", per: "/ в месяц", note: "Еженедельный розыгрыш: один из присоединившихся получает 1 месяц Premium бесплатно. Покупка скоро откроется." }
+};
+function premText() { return PREM[state.lang] || PREM.en; }
+function renderPremiumSheet() {
+  const L = premText();
+  const durs = [L.m1, L.m3, L.y1], tags = [L.std, L.cheap, L.best];
+  $('#premiumTitle').textContent = L.title;
+  $('#premiumSub').textContent = L.sub;
+  $('#premiumBody').innerHTML = PLANS.map((p, i) =>
+    '<div class="plan-row"><div><div class="plan-d">' + durs[i] + '</div><div class="plan-t">' + tags[i] + '</div></div>' +
+    '<div class="plan-p">' + p.price + '<div class="plan-t">' + p.per + ' ' + L.per + '</div></div></div>').join('') +
+    '<div class="premium-note">' + L.note + '</div>';
+}
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.remove('hidden');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
@@ -1821,7 +1839,7 @@ async function uploadFile(file) {
 function openSheet(id) { $('#sheetBackdrop').classList.remove('hidden'); $(id).classList.remove('hidden'); }
 function closeSheets() {
   $('#sheetBackdrop').classList.add('hidden');
-  ['#createSheet', '#commentsSheet', '#postMenuSheet'].forEach(s => $(s).classList.add('hidden'));
+  ['#createSheet', '#commentsSheet', '#postMenuSheet', '#premiumSheet'].forEach(s => $(s).classList.add('hidden'));
   hideEmojiBar();
 }
 function openModal(id) { $(id).classList.remove('hidden'); }
@@ -1946,7 +1964,7 @@ function postCardHtml(post) {
     <div class="post-head">
       ${avatarHtml(a)}
       <div class="p-names">
-        <div class="p-user" data-user="${a.id}">${esc(a.username)}</div>
+        <div class="p-user" data-user="${a.id}">${esc(a.username)}${starHtml(a)}</div>
         ${post.music ? `<div class="p-music">♪ ${esc(post.music)}</div>` : ''}
       </div>
       ${!isMe ? `<button class="follow-btn ${post.following ? 'on' : ''}" data-follow="${a.id}">${post.following ? t('following_btn') : t('follow')}</button>` : ''}
@@ -1963,7 +1981,7 @@ function postCardHtml(post) {
     </div>
     <div class="like-count">${fmt(post.likeCount)} ${t('likes_word')}</div>
     ${chipsHtml(post)}
-    <div class="post-caption"><b>${esc(a.username)}</b>${esc(post.caption)}</div>
+    <div class="post-caption"><b>${esc(a.username)}${starHtml(a)}</b>${esc(post.caption)}</div>
     ${post.commentCount ? `<button class="view-comments" data-comments="${post.id}">${fmt(post.commentCount)} ${t('view_comments')}</button>` : ''}
   </article>`;
 }
@@ -2053,7 +2071,7 @@ async function loadStories() {
         <div class="story-ring"><span class="story-ph" style="background:${esc(state.me.avatarColor || '#7b2ff7')}">${esc(state.me.name.charAt(0).toUpperCase())}</span></div>
         <span>${t('your_story')}</span><span class="plus">+</span></div>`;
     html += groups.filter(g => g.author.id !== state.me.id).map((g, i) =>
-      `<div class="story-item" data-story="${i}"><div class="story-ring">${g.items[0].type === 'image' ? `<img src="${esc(g.items[0].mediaUrl)}">` : `<span class="story-ph" style="background:${esc(g.author.avatarColor)}">${esc(g.author.name.charAt(0).toUpperCase())}</span>`}</div><span>${esc(g.author.username)}</span></div>`).join('');
+      `<div class="story-item" data-story="${i}"><div class="story-ring">${g.items[0].type === 'image' ? `<img src="${esc(g.items[0].mediaUrl)}">` : `<span class="story-ph" style="background:${esc(g.author.avatarColor)}">${esc(g.author.name.charAt(0).toUpperCase())}</span>`}</div><span>${esc(g.author.username)}${starHtml(g.author)}</span></div>`).join('');
     row.innerHTML = html;
     $('#myStoryItem').onclick = () => { if (mine) openStory(groups.indexOf(mine)); else startCreate('story'); };
     row.querySelectorAll('[data-story]').forEach(el => el.onclick = () => openStory(+el.dataset.story));
@@ -2065,7 +2083,7 @@ function openStory(groupIdx) {
   const viewer = $('#storyViewer');
   const render = () => {
     const item = g.items[idx];
-    $('#storyAuthor').innerHTML = `${avatarHtml(g.author)} ${esc(g.author.username)}`;
+    $('#storyAuthor').innerHTML = `${avatarHtml(g.author)} ${esc(g.author.username)}${starHtml(g.author)}`;
     $('#storyMedia').innerHTML = item.type === 'video'
       ? `<video src="${esc(item.mediaUrl)}" autoplay playsinline></video>`
       : `<img src="${esc(item.mediaUrl)}">`;
@@ -2102,7 +2120,7 @@ function commentHtml(c) {
   return `<div class="comment-row" data-comment-id="${c.id}">
     ${avatarHtml(c.author)}
     <div class="c-body">
-      <div class="c-text"><b>${esc(c.author.username)}</b>${esc(c.text)}</div>
+      <div class="c-text"><b>${esc(c.author.username)}${starHtml(c.author)}</b>${esc(c.text)}</div>
       ${chips}
       <div class="c-meta">
         <button data-creply="${c.id}">${t('reply')}</button>
@@ -2177,7 +2195,7 @@ function renderReels() {
         <div class="music-disc">♪</div>
       </div>
       <div class="reel-shade">
-        <div class="reel-author">${esc(a.username)} ${!isMe ? `<button class="reel-follow ${post.following ? 'on' : ''}" data-rfollow="${a.id}">${post.following ? t('following_btn') : t('follow')}</button>` : ''}</div>
+        <div class="reel-author">${esc(a.username)}${starHtml(a)} ${!isMe ? `<button class="reel-follow ${post.following ? 'on' : ''}" data-rfollow="${a.id}">${post.following ? t('following_btn') : t('follow')}</button>` : ''}</div>
         <div class="reel-caption">${esc(post.caption)}</div>
         ${post.music ? `<div class="reel-music">♪ ${esc(post.music)}</div>` : ''}
       </div>
@@ -2213,7 +2231,7 @@ async function doSearch(q) {
     $('#searchEmpty').classList.add('hidden');
     $('#searchUsers').innerHTML = users.map(u => `
       <button class="user-row" data-user="${u.id}">${avatarHtml(u)}
-        <span class="u-names"><span class="u-user">${esc(u.username)}</span><br><span class="u-name">${esc(u.name)}</span></span>
+        <span class="u-names"><span class="u-user">${esc(u.username)}${starHtml(u)}</span><br><span class="u-name">${esc(u.name)}</span></span>
       </button>`).join('');
     $('#searchUsers').querySelectorAll('[data-user]').forEach(b => b.onclick = () => openProfile(+b.dataset.user));
     state.searchPosts = posts;
@@ -2241,7 +2259,7 @@ async function loadNotifications() {
     const key = { like: 'notif_like', reaction: 'notif_reaction', comment: 'notif_comment', reply: 'notif_reply', follow: 'notif_follow' };
     $('#notifList').innerHTML = notifications.length ? notifications.map(n => `
       <div class="notif-row">${avatarHtml(n.actor)}
-        <div class="n-text"><b>${esc(n.actor.username)}</b> ${t(key[n.type] || 'notif_like')} <span>· ${esc(String(n.createdAt).slice(5, 16))}</span>${n.text ? `<br><span>“${esc(n.text)}”</span>` : ''}</div>
+        <div class="n-text"><b>${esc(n.actor.username)}${starHtml(n.actor)}</b> ${t(key[n.type] || 'notif_like')} <span>· ${esc(String(n.createdAt).slice(5, 16))}</span>${n.text ? `<br><span>“${esc(n.text)}”</span>` : ''}</div>
       </div>`).join('') : `<div class="empty-note">${t('no_notifications')}</div>`;
     await api('POST', '/api/notifications/read');
     updateNotifBadge();
@@ -2254,7 +2272,7 @@ async function loadConversations() {
     const { conversations } = await api('GET', '/api/conversations');
     $('#convList').innerHTML = conversations.length ? conversations.map(c => `
       <button class="conv-row" data-conv="${c.partner.id}">${avatarHtml(c.partner)}
-        <span class="c-text"><span class="c-name">${esc(c.partner.username)}</span><br>
+        <span class="c-text"><span class="c-name">${esc(c.partner.username)}${starHtml(c.partner)}</span><br>
         <span class="c-last">${c.last.mediaType === 'image' ? t('photo') : c.last.mediaType === 'video' ? t('video') : esc(c.last.text)}</span></span>
       </button>`).join('') : `<div class="empty-note">${t('no_conversations')}</div>`;
     $('#convList').querySelectorAll('[data-conv]').forEach(b => b.onclick = () => openChat(+b.dataset.conv));
@@ -2265,7 +2283,7 @@ async function openChat(userId) {
     const { partner, messages } = await api('GET', '/api/messages/' + userId);
     state.chatPartner = partner; state.replyTo = null;
     $('#replyBar').classList.add('hidden');
-    $('#chatPartner').innerHTML = `${avatarHtml(partner)} <span>${esc(partner.username)}</span>`;
+    $('#chatPartner').innerHTML = `${avatarHtml(partner)} <span>${esc(partner.username)}${starHtml(partner)}</span>`;
     renderMessages(messages);
     showView('chat', true);
   } catch { toast(t('err_generic')); }
@@ -2337,8 +2355,8 @@ function renderProfileHead() {
         </div>
         ${u.isMe ? '<button class="icon-btn" id="btnSettings">⚙️</button>' : ''}
       </div>
-      <div class="profile-name">${esc(u.name)}</div>
-      <div class="profile-bio">${esc(u.bio || '')}</div>
+      <div class="profile-name">${esc(u.name)}${starHtml(u)}</div>
+      <div class="profile-bio">${esc(u.bio || '')}</div>${u.premium ? '<div class="profile-premium">⭐ Premium · ' + esc(String(u.premiumUntil || '').slice(0, 10)) + '</div>' : ''}
     </div>`;
   const st = $('#btnSettings'); if (st) st.onclick = () => showView('settings', true);
   const act = $('#profileActions');
@@ -2506,6 +2524,7 @@ function init() {
   $('#btnLogout').onclick = async () => { try { await api('POST', '/api/auth/logout'); } catch {} toast(t('toast_logged_out')); leaveApp(); };
   $('#btnInstall').onclick = openInstallGuide;
   $('#btnInstall2').onclick = openInstallGuide;
+  $('#btnPremium').onclick = () => { renderPremiumSheet(); openSheet('#premiumSheet'); };
   $('#installClose').onclick = () => closeModal('#installModal');
   $('#btnInstallClose').onclick = () => { localStorage.setItem('pz_install_dismissed', '1'); $('#installBanner').classList.add('hidden'); };
 

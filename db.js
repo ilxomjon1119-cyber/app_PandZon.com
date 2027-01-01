@@ -116,6 +116,10 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 `);
 
+// ---------- premium migratsiyasi (eski bazalar uchun) ----------
+const userCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+if (!userCols.includes('premium_until')) db.exec('ALTER TABLE users ADD COLUMN premium_until TEXT');
+
 // ---------- parol yordamchilari (scrypt, ichki modul) ----------
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -163,6 +167,8 @@ function seed() {
     const r = insPost.run({ uid: jony, type: p.type, media: p.media, poster: p.poster, caption: p.caption, music: p.music, base: p.base, ago: p.ago });
     posts[p.key] = r.lastInsertRowid;
   }
+  // rasmiy akkaunt — premium yulduzcha (doimiy belgi va namuna)
+  db.prepare("UPDATE users SET premium_until = datetime('now', '+3650 days') WHERE id = ?").run(jony);
   // kuzatuvlar
   const insFollow = db.prepare('INSERT OR IGNORE INTO follows (follower_id, following_id) VALUES (?, ?)');
   for (const u of ['nilufar', 'jasur_uz', 'madina', 'kapi.dost']) insFollow.run(users[u], jony);

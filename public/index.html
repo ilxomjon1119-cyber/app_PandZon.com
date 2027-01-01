@@ -147,6 +147,7 @@
         <div class="settings-row"><span data-i18n="dark_mode">Qorong'i rejim</span><label class="switch"><input type="checkbox" id="themeToggle" checked><span class="slider"></span></label></div>
         <div class="settings-row"><span data-i18n="language">Til</span><select id="langSelect"></select></div>
         <button class="settings-row btn-row" id="btnInstall2"><span data-i18n="install_app">Ilovani o'rnatish</span><span>›</span></button>
+        <button class="settings-row btn-row" id="btnPremium"><span>⭐ Premium</span><span>›</span></button>
         <button class="settings-row btn-row" id="btnAbout"><span data-i18n="about">Ilova haqida</span><span>›</span></button>
         <button class="settings-row btn-row danger" id="btnLogout"><span data-i18n="logout">Chiqish</span></button>
       </div>
@@ -205,6 +206,12 @@
   <button class="sheet-item" id="menuCopy">🔗 <span data-i18n="copy_link">Havolani nusxalash</span></button>
   <button class="sheet-item" id="menuHide">🙈 <span data-i18n="not_interested">Qiziq emas</span></button>
   <button class="sheet-item danger" id="menuReport">🚩 <span data-i18n="report">Shikoyat qilish</span></button>
+</div>
+
+<div id="premiumSheet" class="sheet hidden">
+  <h3 id="premiumTitle">⭐ Premium</h3>
+  <div id="premiumSub" class="premium-note"></div>
+  <div id="premiumBody"></div>
 </div>
 
 <div id="storyViewer" class="story-viewer hidden">

@@ -59,7 +59,8 @@ function requireAuth(req, res, next) {
 }
 function publicUser(u) {
   if (!u) return null;
-  return { id: u.id, name: u.name, username: u.username, bio: u.bio || '', avatarColor: u.avatar_color };
+  const premium = !!(u.premium_until && new Date(String(u.premium_until).replace(' ', 'T') + 'Z').getTime() > Date.now());
+  return { id: u.id, name: u.name, username: u.username, bio: u.bio || '', avatarColor: u.avatar_color, premium, premiumUntil: premium ? u.premium_until : null };
 }
 function notify(userId, actorId, type, postId, text) {
   if (userId === actorId) return;
@@ -395,6 +396,23 @@ app.get('/api/notifications', requireAuth, (req, res) => {
 app.post('/api/notifications/read', requireAuth, (req, res) => {
   db.prepare('UPDATE notifications SET is_read = 1 WHERE user_id = ?').run(req.user.id);
   res.json({ ok: true });
+});
+
+// ---------- premium boshqaruvi (faqat admin siri bilan) ----------
+app.post('/api/admin/grant-premium', (req, res) => {
+  const secret = process.env.ADMIN_SECRET;
+  if (!secret || req.headers['x-admin-secret'] !== secret) return res.status(403).json({ error: 'forbidden' });
+  const { username, days } = req.body || {};
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(String(username || '').trim().toLowerCase());
+  if (!user) return res.status(404).json({ error: 'user_not_found' });
+  const d = parseInt(days, 10);
+  if (Number.isNaN(d) || d < 0 || d > 3650) return res.status(400).json({ error: 'invalid_days' });
+  if (d === 0) {
+    db.prepare('UPDATE users SET premium_until = NULL WHERE id = ?').run(user.id);
+    return res.json({ ok: true, username: user.username, premiumUntil: null });
+  }
+  const row = db.prepare("UPDATE users SET premium_until = datetime(CASE WHEN premium_until IS NOT NULL AND premium_until > datetime('now') THEN premium_until ELSE datetime('now') END, '+' || ? || ' days') WHERE id = ? RETURNING premium_until").get(d, user.id);
+  res.json({ ok: true, username: user.username, premiumUntil: row ? row.premium_until : null });
 });
 
 // ---------- SPA fallback ----------

@@ -244,3 +244,11 @@ main{flex:1; overflow-y:auto; position:relative; padding-bottom:8px}
 .form-col input{background:var(--surface2); border:1px solid var(--border); border-radius:11px; padding:11px 13px; width:100%}
 .form-col input[type=color]{height:44px; padding:4px}
 .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:100px; z-index:90; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:11px 20px; border-radius:24px; font-size:14px; box-shadow:0 8px 30px rgba(0,0,0,.5); max-width:88%; text-align:center}
+
+.pstar{font-size:.85em}
+.profile-premium{margin-top:4px;font-weight:700;color:#f5a623}
+.plan-row{display:flex;justify-content:space-between;align-items:center;padding:14px 8px;border-bottom:1px solid var(--border)}
+.plan-d{font-weight:700;font-size:16px}
+.plan-p{font-weight:800;font-size:17px;text-align:end}
+.plan-t{opacity:.7;font-size:.82em}
+.premium-note{padding:10px 8px;opacity:.8;font-size:.92em;line-height:1.45}
